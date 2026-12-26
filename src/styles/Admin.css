@@ -1,0 +1,25 @@
+/* Tables scroll sideways on small screens */
+.table-box {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.table-box table { width: 100%; border-collapse: collapse; }
+.table-box th,
+.table-box td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+.table-box th { background: var(--navy); color: #fff; white-space: nowrap; }
+.table-box tbody tr:last-child td { border-bottom: 0; }
+
+.admin-form { margin-bottom: 32px; }
+.admin-fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+.admin-actions { display: flex; gap: 8px; }
+.admin-error { margin-bottom: 20px; font-size: 1rem; }
+.admin-orders { margin-top: 40px; }
+.btn-delete { background: var(--red); color: #fff; }
+
+@media (max-width: 600px) {
+  .admin-fields { grid-template-columns: 1fr; }
+}
+.message-text { white-space: pre-line; overflow-wrap: anywhere; min-width: 220px; }

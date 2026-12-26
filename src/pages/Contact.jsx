@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import api, { errorMessage } from '../api.js'
 import Page from '../components/Page.jsx'
 import '../styles/Forms.css'
 
@@ -8,6 +9,8 @@ export default function Contact() {
   const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [serverError, setServerError] = useState('')
 
   const handleChange = (e) => {
     const name = e.target.name
@@ -23,13 +26,23 @@ export default function Contact() {
     return e
   }
 
-  const handleSubmit = (ev) => {
+  const handleSubmit = async (ev) => {
     ev.preventDefault()
     const e = validate()
     setErrors(e)
-    if (Object.keys(e).length === 0) {
+    setSent(false)
+    setServerError('')
+    if (Object.keys(e).length > 0) return
+
+    setSending(true)
+    try {
+      await api.post('/messages', form)
       setSent(true)
       setForm(empty)
+    } catch (err) {
+      setServerError(errorMessage(err))
+    } finally {
+      setSending(false)
     }
   }
 
@@ -64,7 +77,10 @@ export default function Contact() {
               className={errors.message ? 'invalid' : ''} />
             {errors.message && <span className="error">{errors.message}</span>}
           </div>
-          <button type="submit" className="btn btn-lg btn-accent">Send message</button>
+          {serverError && <p className="error" role="alert">{serverError}</p>}
+          <button type="submit" className="btn btn-lg btn-accent" disabled={sending}>
+            {sending ? 'Sending...' : 'Send message'}
+          </button>
         </form>
 
         <aside className="info-card">

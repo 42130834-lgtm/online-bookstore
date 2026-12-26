@@ -1,41 +1,42 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import api, { errorMessage } from '../api.js'
 import BookCover from '../components/BookCover.jsx'
 import Page from '../components/Page.jsx'
 import '../styles/Cart.css'
 import '../styles/Forms.css'
 
-const emptyForm = { name: '', email: '', address: '' }
-
 export default function Cart() {
   const { items, setQty, remove, clear, total, count } = useCart()
-  const [form, setForm] = useState(emptyForm)
-  const [errors, setErrors] = useState({})
+  const { user, logout } = useAuth()
+  const [address, setAddress] = useState('')
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
   const [orderNo, setOrderNo] = useState(null)
 
-  const handleChange = (e) => {
-    const name = e.target.name
-    const value = e.target.value
-    setForm({ ...form, [name]: value })
-  }
-
-  const validate = () => {
-    const e = {}
-    if (form.name.trim() === '') e.name = 'Please enter your name.'
-    if (!form.email.includes('@') || !form.email.includes('.')) e.email = 'Please enter a valid email.'
-    if (form.address.trim().length < 5) e.address = 'Please enter your delivery address.'
-    return e
-  }
-
-  const handleSubmit = (ev) => {
-    ev.preventDefault()
-    const e = validate()
-    setErrors(e)
-    if (Object.keys(e).length === 0) {
-      setOrderNo(Math.floor(100000 + Math.random() * 900000))
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (address.trim().length < 5) {
+      setError('Please enter your delivery address.')
+      return
+    }
+    setError('')
+    setSending(true)
+    try {
+      // Send only ids and quantities: the server takes the prices from the database
+      const res = await api.post('/orders', {
+        address,
+        items: items.map(({ id, qty }) => ({ id, qty })),
+      })
+      setOrderNo(res.data.id)
       clear()
-      setForm(emptyForm)
+    } catch (err) {
+      setError(errorMessage(err))
+      if (err.response?.status === 401) logout() // the login has expired
+    } finally {
+      setSending(false)
     }
   }
 
@@ -45,9 +46,7 @@ export default function Cart() {
         <div className="message-box">
           <span className="message-icon" aria-hidden="true">🎉</span>
           <h1>Thank you for your order!</h1>
-          <p>
-            Your order number is <strong>#{orderNo}</strong>. This is a demo store, so nothing was charged.
-          </p>
+          <p>Your order number is <strong>#{orderNo}</strong>.</p>
           <Link to="/books" className="btn btn-accent">Continue shopping</Link>
         </div>
       </Page>
@@ -101,30 +100,29 @@ export default function Cart() {
           </div>
         </div>
 
-        <form className="form-card" onSubmit={handleSubmit} noValidate>
-          <h2>Checkout</h2>
-          <div className="field">
-            <label htmlFor="name">Full name</label>
-            <input id="name" name="name" type="text" value={form.name} onChange={handleChange}
-              className={errors.name ? 'invalid' : ''} />
-            {errors.name && <span className="error">{errors.name}</span>}
+        {user ? (
+          <form className="form-card" onSubmit={handleSubmit} noValidate>
+            <h2>Checkout</h2>
+            <p>Ordering as <strong>{user.name}</strong></p>
+            <div className="field">
+              <label htmlFor="address">Delivery address</label>
+              <input id="address" name="address" type="text" autoComplete="street-address"
+                value={address} onChange={(e) => setAddress(e.target.value)}
+                className={error ? 'invalid' : ''} />
+              {error && <span className="error" role="alert">{error}</span>}
+            </div>
+            <button type="submit" className="btn btn-lg btn-accent btn-full" disabled={sending}>
+              {sending ? 'Placing order...' : `Place order · $${total.toFixed(2)}`}
+            </button>
+          </form>
+        ) : (
+          <div className="form-card">
+            <h2>Checkout</h2>
+            <p>Please log in to place your order. Your cart will stay as it is.</p>
+            <Link to="/login" state={{ from: '/cart' }} className="btn btn-lg btn-accent btn-full">Log in</Link>
+            <p>New here? <Link to="/signup" state={{ from: '/cart' }}>Sign up</Link></p>
           </div>
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" value={form.email} onChange={handleChange}
-              className={errors.email ? 'invalid' : ''} />
-            {errors.email && <span className="error">{errors.email}</span>}
-          </div>
-          <div className="field">
-            <label htmlFor="address">Delivery address</label>
-            <input id="address" name="address" type="text" value={form.address} onChange={handleChange}
-              className={errors.address ? 'invalid' : ''} />
-            {errors.address && <span className="error">{errors.address}</span>}
-          </div>
-          <button type="submit" className="btn btn-lg btn-accent btn-full">
-            Place order · ${total.toFixed(2)}
-          </button>
-        </form>
+        )}
       </div>
     </Page>
   )

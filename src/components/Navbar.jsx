@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import AuthLinks from './AuthLinks.jsx'
 import '../styles/Navbar.css'
 
 const links = [
@@ -11,9 +13,13 @@ const links = [
   { to: '/contact', label: 'Contact' },
 ]
 
+// The admin manages the shop, so the pages made for customers are hidden
+const adminLinks = links.filter((link) => link.to === '/' || link.to === '/books')
+
 export default function Navbar() {
   const [openLinks, setOpenLinks] = useState(false)
   const { count } = useCart()
+  const { user } = useAuth()
 
   const toggleNavbar = () => setOpenLinks(!openLinks)
   const close = () => setOpenLinks(false)
@@ -37,11 +43,14 @@ export default function Navbar() {
         </button>
 
         <div className={openLinks ? 'nav-links open' : 'nav-links'}>
-          {links.map((link) => (
+          {(user?.role === 'admin' ? adminLinks : links).map((link) => (
             <Link key={link.to} to={link.to} onClick={close}>
               {link.label}
             </Link>
           ))}
+          <div className="auth-links" onClick={close}>
+         <AuthLinks />
+         </div>
           <Link to="/cart" className="cart-link" onClick={close}>
             🛒 Cart <span className="cart-count">{count}</span>
           </Link>

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { books, categories } from '../data/books.js'
+import { useBooks } from '../context/BooksContext.jsx'
 import BookCard from '../components/BookCard.jsx'
 import Page from '../components/Page.jsx'
 import '../styles/Books.css'
 
 export default function Books({ startCategory }) {
+  const { books, categories } = useBooks()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState(startCategory)
   const [sort, setSort] = useState('title')

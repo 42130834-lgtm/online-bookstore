@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { books, categorySlug } from '../data/books.js'
+import { useBooks, categorySlug } from '../context/BooksContext.jsx'
 import BookCover from '../components/BookCover.jsx'
 import BookCard from '../components/BookCard.jsx'
 import Page from '../components/Page.jsx'
@@ -8,6 +8,7 @@ import { useCart } from '../context/CartContext.jsx'
 import '../styles/BookDetails.css'
 
 export default function BookDetails({ book }) {
+  const { books } = useBooks()
   const { add } = useCart()
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
@@ -42,7 +43,7 @@ export default function BookDetails({ book }) {
         <div className="details-info">
           <span className="badge">{book.category}</span>
           <h1>{book.title}</h1>
-          <p className="details-author">by {book.author} · {book.year}</p>
+          <p className="details-author">by {book.author}{book.year && ` · ${book.year}`}</p>
           <p className="details-price">${book.price.toFixed(2)}</p>
           <p className="details-text">{book.description}</p>
 

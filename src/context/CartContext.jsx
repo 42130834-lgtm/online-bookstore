@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { books } from '../data/books.js'
+import { useBooks } from './BooksContext.jsx'
 
 const CartContext = createContext(null)
 const STORAGE_KEY = 'pageturner-cart'
@@ -14,6 +14,7 @@ function loadCart() {
 }
 
 export function CartProvider({ children }) {
+  const { books } = useBooks()
   const [items, setItems] = useState(loadCart())
 
   useEffect(() => {

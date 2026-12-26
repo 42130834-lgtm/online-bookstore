@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { books, categories, categorySlug } from '../data/books.js'
+import { useBooks, categorySlug } from '../context/BooksContext.jsx'
 import BookCard from '../components/BookCard.jsx'
 import libraryBg from '../assets/library-bg.avif'
 import '../styles/Home.css'
@@ -12,12 +12,15 @@ const perks = [
 ]
 
 export default function Home() {
+  const { books, categories } = useBooks()
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
 
   const countIn = (c) => books.filter((b) => b.category === c).length
-  const featured = books.filter((b) => b.featured).slice(0, 4)
+  const featured = books.slice(0, 4)
+  const lowestPrice = books.length > 0 ? Math.min(...books.map((b) => b.price)) : 0
 
   return (
     <>
@@ -35,7 +38,7 @@ export default function Home() {
           <div className="hero-stats">
             <div><strong>{books.length}</strong><span>classic books</span></div>
             <div><strong>{categories.length}</strong><span>categories</span></div>
-            <div><strong>$8.50</strong><span>books from</span></div>
+            <div><strong>${lowestPrice.toFixed(2)}</strong><span>books from</span></div>
           </div>
         </div>
       </section>
