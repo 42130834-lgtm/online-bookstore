@@ -95,5 +95,5 @@
 }
 
 .auth-links { display: contents; }
-.auth-links > span { color: #fbbf24; padding: 8px 14px; }
+.auth-links > .user-link { color: #fbbf24; }
 .auth-links > .btn { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); }

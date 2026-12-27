@@ -46,6 +46,7 @@ export default function Login() {
         <button type="submit" className="btn btn-lg btn-accent btn-full" disabled={sending}>
           {sending ? 'Logging in...' : 'Log in'}
         </button>
+        <p>Forgot your password? <Link to="/contact">Contact us</Link> and we will give you a new one.</p>
         <p>No account yet? <Link to="/signup" state={state}>Sign up</Link></p>
       </form>
     </Page>

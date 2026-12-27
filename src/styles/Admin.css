@@ -23,3 +23,4 @@
   .admin-fields { grid-template-columns: 1fr; }
 }
 .message-text { white-space: pre-line; overflow-wrap: anywhere; min-width: 220px; }
+.reset-box { margin: 0 0 16px; }

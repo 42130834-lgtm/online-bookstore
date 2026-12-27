@@ -11,7 +11,7 @@ export default function AuthLinks() {
         {user.role === 'admin'
           ? <Link to="/admin">Admin</Link>
           : <Link to="/orders">My orders</Link>}
-        <span>Hi, {user.name.split(' ')[0]}</span>
+        <Link to="/password" className="user-link" title="Change password">Hi, {user.name.split(' ')[0]}</Link>
         <button type="button" className="btn btn-sm" onClick={logout}>Log out</button>
       </>
     )

@@ -12,6 +12,7 @@ import Contact from './pages/Contact.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import NotFound from './pages/NotFound.jsx'
+import ChangePassword from './pages/ChangePassword.jsx'
 import Orders from './pages/Orders.jsx'
 import Admin from './pages/Admin.jsx'
 import Page from './components/Page.jsx'
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/password" element={<ChangePassword />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/admin" element={withBooks(<Admin />)} />
           <Route path="*" element={withBooks(<NotFound />)} />

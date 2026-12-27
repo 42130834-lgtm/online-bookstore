@@ -6,6 +6,7 @@ import api, { errorMessage } from '../api.js'
 import BookCover from '../components/BookCover.jsx'
 import MessagesTable from '../components/MessagesTable.jsx'
 import OrdersTable from '../components/OrdersTable.jsx'
+import UsersTable from '../components/UsersTable.jsx'
 import Page from '../components/Page.jsx'
 import '../styles/Forms.css'
 import '../styles/Admin.css'
@@ -76,7 +77,7 @@ export default function Admin() {
   }
 
   return (
-    <Page title="Admin dashboard" subtitle="Manage the books and see the orders and messages.">
+    <Page title="Admin dashboard" subtitle="Manage the books and see the orders, messages and users.">
       {error && <p className="error admin-error" role="alert">{error}</p>}
 
       {showForm && (
@@ -154,12 +155,17 @@ export default function Admin() {
       <div className="section-head admin-orders">
         <h2>Orders</h2>
       </div>
-      <OrdersTable showCustomer />
+      <OrdersTable isAdmin />
 
       <div className="section-head admin-orders">
         <h2>Messages</h2>
       </div>
       <MessagesTable />
+
+      <div className="section-head admin-orders">
+        <h2>Users</h2>
+      </div>
+      <UsersTable />
     </Page>
   )
 }
