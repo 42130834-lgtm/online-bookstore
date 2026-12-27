@@ -24,3 +24,14 @@
 }
 .message-text { white-space: pre-line; overflow-wrap: anywhere; min-width: 220px; }
 .reset-box { margin: 0 0 16px; }
+.low-stock {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

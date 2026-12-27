@@ -4,7 +4,7 @@ import '../styles/Admin.css'
 
 // isAdmin adds the customer's name and the Delete button.
 // The server decides what to send: all orders to an admin, only their own to a customer
-export default function OrdersTable({ isAdmin = false }) {
+export default function OrdersTable({ isAdmin = false, onDelete }) {
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
 
@@ -20,6 +20,7 @@ export default function OrdersTable({ isAdmin = false }) {
     try {
       await api.delete(`/orders/${o.id}`)
       setOrders(orders.filter((x) => x.id !== o.id))
+      onDelete?.() // lets the admin page refresh the stock and the best sellers
     } catch (err) {
       setError(errorMessage(err))
     }

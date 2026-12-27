@@ -12,11 +12,12 @@ export default function BookDetails({ book }) {
   const { add } = useCart()
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const soldOut = book.stock === 0
 
   const related = books.filter((b) => b.category === book.category && b.id !== book.id).slice(0, 4)
 
   const changeQty = (value) => {
-    if (value >= 1 && value <= 20) setQty(value)
+    if (value >= 1 && value <= Math.min(20, book.stock)) setQty(value)
   }
 
   const handleAdd = () => {
@@ -45,6 +46,7 @@ export default function BookDetails({ book }) {
           <h1>{book.title}</h1>
           <p className="details-author">by {book.author}{book.year && ` · ${book.year}`}</p>
           <p className="details-price">${book.price.toFixed(2)}</p>
+          <p className={soldOut ? 'error' : ''}>{soldOut ? 'Out of stock' : book.stock <= 3 ? `Only ${book.stock} left` : 'In stock'}</p>
           <p className="details-text">{book.description}</p>
 
           <div className="buy-box">
@@ -56,7 +58,7 @@ export default function BookDetails({ book }) {
                 <button type="button" aria-label="Increase quantity" onClick={() => changeQty(qty + 1)}>+</button>
               </div>
             </div>
-            <button type="button" className="btn btn-lg btn-accent" onClick={handleAdd}>
+            <button type="button" className="btn btn-lg btn-accent" onClick={handleAdd} disabled={soldOut}>
               Add to cart · ${(book.price * qty).toFixed(2)}
             </button>
             <Link to="/cart" className="btn btn-lg btn-outline">Go to cart</Link>

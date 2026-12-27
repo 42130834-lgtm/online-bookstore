@@ -7,6 +7,7 @@ import '../styles/BookCard.css'
 export default function BookCard({ book }) {
   const { add } = useCart()
   const [added, setAdded] = useState(false)
+  const soldOut = book.stock === 0
 
   const handleAdd = () => {
     add(book.id)
@@ -31,8 +32,9 @@ export default function BookCard({ book }) {
             type="button"
             className={added ? 'btn btn-sm btn-done' : 'btn btn-sm btn-accent'}
             onClick={handleAdd}
+            disabled={soldOut}
           >
-            {added ? '✓ Added' : 'Add to cart'}
+            {soldOut ? 'Out of stock' : added ? '✓ Added' : 'Add to cart'}
           </button>
         </div>
       </div>

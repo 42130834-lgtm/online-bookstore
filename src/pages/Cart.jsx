@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useBooks } from '../context/BooksContext.jsx'
 import api, { errorMessage } from '../api.js'
 import BookCover from '../components/BookCover.jsx'
 import Page from '../components/Page.jsx'
@@ -11,6 +12,7 @@ import '../styles/Forms.css'
 export default function Cart() {
   const { items, setQty, remove, clear, total, count } = useCart()
   const { user, logout } = useAuth()
+  const { reload } = useBooks()
   const [address, setAddress] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -37,6 +39,7 @@ export default function Cart() {
       if (err.response?.status === 401) logout() // the login has expired
     } finally {
       setSending(false)
+      reload() // the stock has changed
     }
   }
 
@@ -77,11 +80,12 @@ export default function Cart() {
                 <Link to={`/books/${book.id}`} className="cart-title">{book.title}</Link>
                 <span className="cart-author">{book.author}</span>
                 <span className="cart-each">${book.price.toFixed(2)} each</span>
+                {qty > book.stock && <span className="error">{book.stock === 0 ? 'Out of stock' : `Only ${book.stock} left`}</span>}
               </div>
               <div className="qty">
                 <button type="button" aria-label={`Decrease quantity of ${book.title}`} onClick={() => setQty(book.id, qty - 1)}>−</button>
                 <span aria-live="polite">{qty}</span>
-                <button type="button" aria-label={`Increase quantity of ${book.title}`} onClick={() => setQty(book.id, qty + 1)}>+</button>
+                <button type="button" aria-label={`Increase quantity of ${book.title}`} onClick={() => setQty(book.id, qty + 1)} disabled={qty >= book.stock}>+</button>
               </div>
               <strong className="cart-line">${(book.price * qty).toFixed(2)}</strong>
               <button

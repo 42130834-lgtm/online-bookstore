@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useBooks } from '../context/BooksContext.jsx'
 import api, { errorMessage } from '../api.js'
+import BestSellers from '../components/BestSellers.jsx'
 import BookCover from '../components/BookCover.jsx'
 import MessagesTable from '../components/MessagesTable.jsx'
 import OrdersTable from '../components/OrdersTable.jsx'
@@ -11,7 +12,8 @@ import Page from '../components/Page.jsx'
 import '../styles/Forms.css'
 import '../styles/Admin.css'
 
-const EMPTY = { title: '', author: '', category: '', year: '', price: '', description: '' }
+const EMPTY = { title: '', author: '', category: '', year: '', price: '', stock: 10, description: '' }
+const LOW_STOCK = 3 // from here down, the admin should order more copies
 
 export default function Admin() {
   const { user } = useAuth()
@@ -21,6 +23,7 @@ export default function Admin() {
   const [editId, setEditId] = useState(null) // null = add a new book
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
+  const [refresh, setRefresh] = useState(0) // a new key loads the best sellers again
 
   // This only hides the page. The real protection is requireAdmin in the backend.
   if (!user) return <Navigate to="/login" state={{ from: '/admin' }} replace />
@@ -42,6 +45,7 @@ export default function Admin() {
       category: b.category,
       year: b.year || '',
       price: b.price,
+      stock: b.stock,
       description: b.description || '',
     })
 
@@ -108,6 +112,10 @@ export default function Admin() {
               <input id="price" name="price" type="number" min="0.01" step="0.01" required value={form.price} onChange={handleChange} />
             </div>
             <div className="field">
+              <label htmlFor="stock">Stock (copies)</label>
+              <input id="stock" name="stock" type="number" min="0" step="1" required value={form.stock} onChange={handleChange} />
+            </div>
+            <div className="field">
               <label htmlFor="image">Photo (JPG, PNG or WEBP, up to 2 MB)</label>
               <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files[0] || null)} />
             </div>
@@ -124,13 +132,18 @@ export default function Admin() {
       )}
 
       <div className="section-head">
+        <h2>Best sellers</h2>
+      </div>
+      <BestSellers key={refresh} />
+
+      <div className="section-head admin-orders">
         <h2>Books ({books.length})</h2>
         <button type="button" className="btn btn-accent" onClick={() => openForm(null, EMPTY)}>Add a book</button>
       </div>
       <div className="table-box">
         <table>
           <thead>
-            <tr><th>Photo</th><th>Title</th><th>Author</th><th>Category</th><th>Price</th><th>Actions</th></tr>
+            <tr><th>Photo</th><th>Title</th><th>Author</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {books.map((b) => (
@@ -140,6 +153,10 @@ export default function Admin() {
                 <td>{b.author}</td>
                 <td>{b.category}</td>
                 <td>${b.price.toFixed(2)}</td>
+                <td>
+                  {b.stock}
+                  {b.stock <= LOW_STOCK && <span className="low-stock">{b.stock === 0 ? 'Out of stock' : 'Low stock'}</span>}
+                </td>
                 <td>
                   <div className="admin-actions">
                     <button type="button" className="btn btn-sm btn-outline" aria-label={`Edit ${b.title}`} onClick={() => handleEdit(b)}>Edit</button>
@@ -155,7 +172,7 @@ export default function Admin() {
       <div className="section-head admin-orders">
         <h2>Orders</h2>
       </div>
-      <OrdersTable isAdmin />
+      <OrdersTable isAdmin onDelete={() => { setRefresh(refresh + 1); reload() }} />
 
       <div className="section-head admin-orders">
         <h2>Messages</h2>
