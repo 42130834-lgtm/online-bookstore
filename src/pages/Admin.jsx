@@ -27,7 +27,7 @@ export default function Admin() {
 
   // This only hides the page. The real protection is requireAdmin in the backend.
   if (!user) return <Navigate to="/login" state={{ from: '/admin' }} replace />
-  if (user.role !== 'admin') return <Page title="Admins only" subtitle="Your account cannot open this page." />
+  if (user.role !== 'admin') return <Navigate to="/" replace />
 
   const openForm = (id, values) => {
     setEditId(id)
